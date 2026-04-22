@@ -1,0 +1,25 @@
+import mongoose, { Schema, Document, Model, Types } from "mongoose";
+
+export interface ICategory extends Document {
+  userId: Types.ObjectId | null;
+  name: string;
+  isDefault: boolean;
+  createdAt: Date;
+}
+
+const CategorySchema = new Schema<ICategory>(
+  {
+    userId: { type: Schema.Types.ObjectId, ref: "User", default: null },
+    name: { type: String, required: true, trim: true },
+    isDefault: { type: Boolean, default: false },
+  },
+  { timestamps: { createdAt: true, updatedAt: false } }
+);
+
+CategorySchema.index({ userId: 1, name: 1 }, { unique: true });
+CategorySchema.index({ userId: 1 });
+
+const Category: Model<ICategory> =
+  mongoose.models.Category ?? mongoose.model<ICategory>("Category", CategorySchema);
+
+export default Category;
